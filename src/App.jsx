@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Grid2X2, Map, FolderOpen, Settings2, Sparkles, ArrowUpRight, X, Trees, Waves, Mountain, Castle, Clock3, MoreHorizontal, Gamepad2, ChevronRight } from 'lucide-react';
+import { Plus, Search, Grid2X2, Map, FolderOpen, Settings2, Sparkles, ArrowUpRight, X, Trees, Waves, Mountain, Clock3, MoreHorizontal, Gamepad2, ChevronRight, Download } from 'lucide-react';
 
 const STORAGE_KEY = 'pokemaker.projects.v1';
 
@@ -28,6 +28,23 @@ function App() {
   const [activeFilter, setActiveFilter] = useState('Todos');
   const [form, setForm] = useState({ name: '', region: '', template: 'starter-town', description: '' });
   const [notice, setNotice] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handleInstallPrompt = event => { event.preventDefault(); setInstallPrompt(event); };
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+  }, []);
+
+  async function installApp() {
+    if (!installPrompt) {
+      setNotice(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'En Safari: tocá Compartir y elegí “Agregar a pantalla de inicio”.' : 'Abrí el menú del navegador y elegí “Instalar PokéMaker” o “Agregar a pantalla de inicio”.');
+      return;
+    }
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  }
 
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); }, [projects]);
 
@@ -89,7 +106,7 @@ function App() {
       </aside>
 
       <main className="main-content">
-        <header className="topbar"><div className="breadcrumb">PokéMaker <ChevronRight size={14}/> <strong>Mis proyectos</strong></div><div className="topbar-right"><span className="status-dot"/> Guardado local activado</div></header>
+        <header className="topbar"><div className="breadcrumb">PokéMaker <ChevronRight size={14}/> <strong>Mis proyectos</strong></div><div className="topbar-right"><span className="status-dot"/> Guardado local activado <button className="install-btn" onClick={installApp}><Download size={15}/> Instalar app</button></div></header>
         <section className="welcome">
           <div><div className="eyebrow"><span/> GAME WORLD STUDIO</div><h1>Todos los mundos<br/><em>empiezan con una idea.</em></h1><p>Creá un proyecto para empezar a construir pueblos, ciudades y rutas para tu aventura.</p></div>
           <div className="welcome-art" aria-hidden="true"><div className="sun"/><div className="cloud cloud-one"/><div className="cloud cloud-two"/><div className="hill hill-back"/><div className="hill hill-front"/><div className="pixel-house"><div className="roof"/><div className="house-body"><i/><b/></div></div><div className="pixel-tree tree-one"/><div className="pixel-tree tree-two"/></div>
