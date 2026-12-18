@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import MapEditor from './MapEditor.jsx';
 import { Plus, Search, Grid2X2, Map, FolderOpen, Settings2, Sparkles, ArrowUpRight, X, Trees, Waves, Mountain, Clock3, MoreHorizontal, Gamepad2, ChevronRight, Download } from 'lucide-react';
 
 const STORAGE_KEY = 'pokemaker.projects.v1';
@@ -29,6 +30,7 @@ function App() {
   const [form, setForm] = useState({ name: '', region: '', template: 'starter-town', description: '' });
   const [notice, setNotice] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [activeProject, setActiveProject] = useState(null);
 
   useEffect(() => {
     const handleInstallPrompt = event => { event.preventDefault(); setInstallPrompt(event); };
@@ -86,6 +88,7 @@ function App() {
   }
 
   const selectedTemplate = templates.find(item => item.id === form.template) || templates[0];
+  if (activeProject) return <MapEditor project={activeProject} onBack={() => setActiveProject(null)} />;
 
   return (
     <div className="app-shell">
@@ -121,7 +124,7 @@ function App() {
             const Icon = template.icon;
             return <article className="project-card" key={project.id}>
               <div className={'project-preview ' + template.tone}><div className="preview-grid"/><div className="preview-stamp"><Icon size={17}/>{template.name}</div><div className="mini-landscape"><span/><i/><b/></div><button className="card-menu" title="Eliminar proyecto" onClick={() => deleteProject(project.id)}><MoreHorizontal size={19}/></button></div>
-              <div className="project-info"><div className="project-title-row"><h3>{project.name}</h3><span className="draft-pill">Borrador</span></div><p>{project.region || 'Región sin definir'} · {project.width} × {project.height} tiles</p><div className="project-meta"><span><Clock3 size={14}/> {dateLabel(project.updatedAt)}</span><button onClick={() => setNotice('El editor de mapas será el siguiente módulo de PokéMaker.')}>Abrir proyecto <ArrowUpRight size={15}/></button></div></div>
+              <div className="project-info"><div className="project-title-row"><h3>{project.name}</h3><span className="draft-pill">Borrador</span></div><p>{project.region || 'Región sin definir'} · {project.width} × {project.height} tiles</p><div className="project-meta"><span><Clock3 size={14}/> {dateLabel(project.updatedAt)}</span><button onClick={() => setActiveProject(project)}>Abrir proyecto <ArrowUpRight size={15}/></button></div></div>
             </article>;
           })}</div> : <div className="empty-state"><div className="empty-icon"><Map size={25}/></div><h3>{projects.length ? 'No encontramos ese proyecto' : 'Todavía no hay mundos por acá'}</h3><p>{projects.length ? 'Probá con otro nombre o cambiá el filtro.' : 'Tu próxima aventura puede empezar con un pueblo pequeño. Elegí una plantilla y creá tu primer proyecto.'}</p>{!projects.length && <button className="primary-btn" onClick={() => setModalOpen(true)}><Plus size={18}/> Crear mi primer proyecto</button>}</div>}
         </section>
